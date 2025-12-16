@@ -28,8 +28,10 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 @bot.event
 async def on_ready():
+    bot.add_view(AbsenceView())  # ✅ indispensable
     await bot.tree.sync()
     print(f"Connecté en tant que {bot.user}")
+
 
 
 # ---------- MODAL ----------
@@ -71,12 +73,17 @@ class AbsenceModal(discord.ui.Modal, title="Déclaration d'absence"):
 
 # ---------- BOUTON ----------
 class AbsenceView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)  # ✅ View persistante
+
     @discord.ui.button(
         label="Absence",
-        style=discord.ButtonStyle.danger
+        style=discord.ButtonStyle.danger,
+        custom_id="absence_button"  # ✅ OBLIGATOIRE
     )
     async def absence_button(self, interaction: discord.Interaction, button: discord.ui.Button):
         await interaction.response.send_modal(AbsenceModal())
+
 
 # ---------- COMMANDE ----------
 @bot.tree.command(name="absence-panel", description="Afficher le bouton d'absence")
